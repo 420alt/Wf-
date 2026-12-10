@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>wellafargo | Wellsfargo Online Banking</title>
+  <link href="https://fonts.googleapis.com/css?family=Poppins:400,500,600,700&display=swap" rel="stylesheet" />
+<style>
+    :root { --blue:#D21F2C; --blue-light:#E53935; --blue-dark:#8B111A; --yellow:#FFC107; --bg:#F4F6FB; --card:#fff; --muted:#6B7280; --border:#E5E7EB; --text:#111; }
+    *{box-sizing:border-box} body{margin:0;font-family:Poppins,sans-serif;background:var(--bg);color:var(--text)}
+    body.dark-mode{ --bg:#0F172A; --card:#1E293B; --border:#334155; --muted:#94A3B8; --text:#F1F5F9; }
+    body.dark-mode .operation, body.dark-mode .billpay-card, body.dark-mode .profile-page, body.dark-mode .profile-card, body.dark-mode .movements{ background:#1E293B; border-color:#334155; color:#F1F5F9; }
+    body.dark-mode .tab-btn{ background:#1E293B; color:#fff; border-color:#334155; }
+    body.dark-mode .form__input, body.dark-mode input{ background:#0F172A; color:#fff; border-color:#334155; }
+    body.dark-mode .billpay-item{ border-color:#334155; }
+    body.dark-mode .btn--sort{ background:#1E293B; color:#fff; border-color:#334155; }
+    .demo-banner{background:var(--yellow);text-align:center;padding:10px;font-weight:700;font-size:13px;color:#D21F2C}
+    nav{background:var(--blue);color:#fff;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0}
+    nav.hidden{display:none}
+    .login{display:flex;gap:8px;flex-wrap:wrap}
+    input,button{font-family:inherit}
+    .login__btn{background:var(--yellow);color:#D21F2C;border:none;padding:12px 16px;border-radius:8px;font-weight:700;cursor:pointer}
+    .app{max-width:900px;margin:24px auto;padding:0 16px;display:none}
+    .app.show{display:block}
+    .dashboard-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+    .tab-btn{padding:10px 16px;border:1px solid var(--border);background:#fff;border-radius:20px;cursor:pointer;font-weight:600}
+    .tab-btn.active{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 0 0 2px var(--yellow)}
+    .tab-content{display:none} .tab-content.active{display:block}
+    .balance{background:var(--blue);color:#fff;padding:20px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;border-left:6px solid var(--yellow)}
+    .balance__value{font-size:32px;font-weight:700;margin:0;color:#fff}
+    .movements{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px 16px;margin-top:16px}
+    .movements__row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);align-items:center}
+    .movements__type--deposit{background:var(--blue);color:#fff;padding:4px 10px;border-radius:20px;font-size:13px;font-weight:600;display:inline-block}
+    .movements__type--withdrawal{background:var(--yellow);color:#D21F2C;padding:4px 10px;border-radius:20px;font-size:13px;font-weight:600;display:inline-block}
+    .summary{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:16px 0}
+    .operation,.billpay-card,.profile-page,.profile-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin:16px 0}
+    .operation h2,.billpay-card h2{margin:0 0 4px;color:var(--blue)}
+    body.dark-mode .operation h2, body.dark-mode .billpay-card h2{ color:#fff; }
+    .operation p,.billpay-card p{color:var(--muted);font-size:13px}
+    .form{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+    .form__input{padding:10px 12px;border:1px solid var(--border);border-radius:8px;flex:1;min-width:140px}
+    .form__btn{background:var(--blue);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:600;cursor:pointer;border-bottom:3px solid var(--yellow)}
+    .form__btn:disabled{background:#9CA3AF;cursor:not-allowed;border-bottom:3px solid #ccc}
+    .form__label{font-size:12px;color:var(--muted);width:100%}
+    .btn--sort{background:var(--blue);color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer}
+    .billpay-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+    .billpay-item{border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px}
+    .billpay-item button{background:var(--blue);color:#fff;border:none;padding:8px;border-radius:8px;cursor:pointer;font-weight:700;border-bottom:3px solid var(--yellow)}
+    .profile-field{margin-bottom:12px} .profile-field label{font-size:12px;color:var(--muted)} .profile-field p{margin:4px 0;font-weight:600}
+    .logout-timer{text-align:center;color:var(--muted);font-size:13px}
+    #loginMsg{color:#B45309;font-weight:700;font-size:13px;width:100%;margin:4px 0 0}
+    .welcome{display:none}
+    .dark-btn{background:var(--yellow);color:#D21F2C;border:none;padding:8px 12px;border-radius:20px;cursor:pointer;font-weight:700;font-size:13px}
+    .blue-block{ background:var(--blue); color:#fff; }
+  </style>
+</head>
+<body>
+
+  <nav id="loginNav">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 24px;background:#D21F2C;color:#fff;border-bottom:3px solid #FFC107;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:40px;height:40px;background:#FFC107;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#0B2A5B;font-weight:800;font-size:18px;">WF</div>
+        <div>
+          <div style="font-weight:700;font-size:20px;line-height:1;color:#fff;">WELLSFARGO<span style="color:#FFC107">BANK</span></div>
+          
+        </div>
+      </div>
+      <div style="font-size:13px;display:flex;gap:12px;align-items:center;">
+        <button class="dark-btn" id="darkBtn">🌙 Dark Mode</button>
+        <a href="#" style="color:#fff;">Locations</a>
+        <a href="#" style="color:#fff;">Help</a>
+        <a href="#" style="color:#fff;">Contact Us</a>
+      </div>
+    </div>
+
+    <div class="blue-block" style="display:flex;gap:24px;padding:24px;flex-wrap:wrap;background:#D21F2C;color:#fff;">
+      <div style="flex:1;min-width:280px;">
+        <p style="color:#FFC107;font-weight:700;margin:0;">WELLSFARGO</p>
+        <h1 style="font-size:32px;line-height:1.2;margin:12px 0;color:#fff;">Banking built for<br>personal, business<br>&amp; growth.</h1>
+        <p style="color:#DBEAFE;">Check balances, send  money, pay  bills and manage your account — all in one place.</p>
+        <ul style="list-style:none;padding:0;margin:16px 0;color:#fff;">
+          <li>✓ Secure  online banking</li>
+          <li>✓ Member-to-member  transfers</li>
+          <li>✓ bill pay &amp; loan tracking</li>
+        </ul>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span style="background:#1A4A9A;border:1px solid #FFC107;padding:8px 12px;border-radius:20px;font-size:13px;color:#fff;">🔒  Secure</span>
+          <span style="background:#1A4A9A;border:1px solid #FFC107;padding:8px 12px;border-radius:20px;font-size:13px;color:#fff;">⭐ 4.8 Rated  App</span>
+          <span style="background:#1A4A9A;border:1px solid #FFC107;padding:8px 12px;border-radius:20px;font-size:13px;color:#fff;">24/7  Support</span>
+        </div>
+        <div style="margin-top:20px;background:#FFC107;border-radius:10px;padding:12px;font-size:13px;color:#0B2A5B;">
+          <b>🔒 Security Tip:</b> Wellsfargo will never ask for your password by email or phone. 
+        </div>
+      </div>
+
+      <div style="flex:1;min-width:300px;max-width:420px;background:#fff;border-radius:16px;padding:24px;box-shadow:0 4px 20px rgba(0,0,0,.3);border-top:6px solid #FFC107;color:#111;">
+        <h2 style="margin:0;color:#D21F2C;">Sign in to Online Banking</h2>
+        <p style="color:#6B7280;font-size:14px;">Welcome back. Log in to continue to your dashboard.</p>
+        <form class="login" id="loginForm" onsubmit="return false;" style="flex-direction:column;align-items:stretch;">
+          <label style="font-size:13px;font-weight:600;">Username</label>
+          <input type="text" id="loginUser"  autocomplete="off" style="padding:12px;border:2px solid #0B2A5B;border-radius:8px;" />
+          <label style="font-size:13px;font-weight:600;margin-top:12px;">Password</label>
+          <input type="password" id="loginPass" maxlength="18" style="padding:12px;border:2px solid #0B2A5B;border-radius:8px;" />
+          <label style="font-size:13px;display:flex;align-items:center;gap:8px;margin-top:12px;">
+            <input type="checkbox" checked /> Remember my username on this device 
+          </label>
+          <button type="submit" id="loginBtn" class="login__btn" style="margin-top:16px;padding:12px;">Sign In &rarr;</button>
+          <p id="loginMsg"></p>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:8px;">
+            <a href="#" style="color:#D21F2C;">Forgot Username?</a>
+            <a href="#" style="color:#D21F2C;">Forgot Password?</a>
+          </div>
+          <div style="text-align:center;color:#6B7280;font-size:13px;margin:16px 0;">New to Wellsfargo bank?</div>
+          <button type="button" style="background:#D21F2C;border:none;color:#fff;padding:12px;border-radius:8px;font-weight:600;cursor:pointer;border-bottom:3px solid #FFC107;">Enroll in Demo Banking</button>
+          <div style="margin-top:16px;background:#D21F2C;border-radius:10px;padding:12px;font-size:13px;color:#fff;">
+            <p style="margin:0 0 8px;font-weight:700;color:#FFC107;">Demo Accounts — Try One:</p>
+            <p style="margin:6px 0;color:#fff;">👤 <b>Jane Demo</b><br><span style="color:#DBEAFE;">Username: <b style="color:#fff;">jane.demo</b> &nbsp;|&nbsp; Password: <b style="color:#fff;">demo1234</b></span></p>
+            <p style="margin:6px 0;border-top:1px solid rgba(255,255,255,.3);padding-top:8px;color:#fff;">👤 <b>John Demo</b><br><span style="color:#DBEAFE;">Username: <b style="color:#fff;">jdemo</b> &nbsp;|&nbsp; Password: <b style="color:#fff;">demo5678</b></span></p>
+            <p style="margin:8px 0 0;font-size:12px;color:#DBEAFE;">Full names together: <b style="color:#fff;">Jane Demo (jane.demo)</b> &amp; <b style="color:#fff;">John Demo (jdemo)</b></p>
+          </div>
+          <p style="font-size:12px;color:#6B7280;text-align:center;margin-top:12px;">By signing in, you agree to the Wellsfargo Terms.<br>.</p>
+        </form>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:12px;padding:16px;background:#082044;color:#fff;text-align:center;border-top:3px solid #FFC107;">
+      <div><b style="color:#FFC107;">1,240</b><br><span style="font-size:13px;color:#fff;"> accounts</span></div>
+      <div><b style="color:#FFC107;">24/7</b><br><span style="font-size:13px;color:#fff;"> support</span></div>
+      <div><b style="color:#FFC107;">0 Fees</b><br><span style="font-size:13px;color:#fff;"> transfers</span></div>
+      <div><b style="color:#FFC107;">Fast</b><br><span style="font-size:13px;color:#fff;"> loan decisions</span></div>
+    </div>
+    <p class="welcome">Log in to get started </p>
+  </nav>
+
+  <main class="app" id="app">
+    <div class="dashboard-tabs">
+      <button class="tab-btn active" data-tab="accounts">Accounts</button>
+      <button class="tab-btn" data-tab="transfers">Transfers</button>
+      <button class="tab-btn" data-tab="billpay">Bill Pay</button>
+      <button class="tab-btn" data-tab="profile">My Profile</button>
+      <button class="dark-btn" id="darkBtn2" style="margin-left:auto;">🌙 Dark Mode</button>
+    </div>
+
+    <div class="tab-content active" id="tab-accounts">
+      <div class="profile-card" style="background:#D21F2C;color:#fff;border:none;border-bottom:4px solid #FFC107;">
+        <p style="margin:0;font-size:12px;color:#FFC107;">ACCOUNT HOLDER</p>
+        <h2 style="margin:4px 0;color:#fff;">katie Christensen</h2>
+        <p style="margin:0;color:#DBEAFE;">@katie.christensen • Member since 2024</p>
+      </div>
+      <div class="balance">
+        <div>
+          <p style="margin:0;opacity:.9;font-size:13px;color:#fff;">Current balance </p>
+          <p style="margin:4px 0 0;font-size:13px;opacity:.9;color:#fff;">Checking •••• 0890 • <span class="date">--</span></p>
+        </div>
+        <p class="balance__value">$0.00</p>
+      </div>
+      <div class="movements"></div>
+      <div class="summary">
+        <p>In</p><p class="summary__value summary__value--in">$0.00</p>
+        <p>Out</p><p class="summary__value summary__value--out">$0.00</p>
+        <p>Interest</p><p class="summary__value summary__value--interest">$0.00</p>
+        <button class="btn--sort">&downarrow; SORT</button>
+      </div>
+      <p class="logout-timer">You will be logged out in <span class="timer">05:00</span></p>
+    </div>
+
+    <div class="tab-content" id="tab-transfers">
+      <div class="operation operation--transfer">
+        <h2>Transfer money</h2>
+        <p>MEMBER TO MEMBER TRANSFER </p>
+          <ul><li>Wire Transfers</li><li>ACH Transfers</li><li>International Transfers </li></ul>
+        <form class="form form--transfer" onsubmit="return false;">
+  <input type="text" class="form__input form__input--to" placeholder="Transfer to " />
+  <input type="number" class="form__input form__input--amount" placeholder="Amount" />
+  <input type="password" class="form__input form__input--pin" placeholder=" PIN -" maxlength="4" inputmode="numeric" />
+  <input type="text" class="form__input form__input--acc" placeholder="Account Number " inputmode="numeric" />
+  <input type="text" class="form__input form__input--routing" placeholder="Routing Number" inputmode="numeric" />
+  <button type="button" class="form__btn form__btn--transfer">&rarr;</button>
+  <p id="transfer-msg" style="width:100%;margin:4px 0 0;font-size:13px;font-weight:600;color:#B45309;"></p>
+</form>
+
+
+      </div>
+     
+      <div class="operation operation--close">
+        <h2>Close account</h2>
+        
+        <form class="form form--close" onsubmit="return false;">
+          <input type="text" class="form__input" placeholder=" username" disabled />
+          <input type="password" maxlength="6" class="form__input" placeholder="PIN (disabled)" disabled />
+          <button type="button" class="form__btn" disabled>Disabled</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-billpay">
+      <div class="billpay-card">
+        <h2>Bill Pay</h2>
+        <p>Pay  bills from your demo checking account.</p>
+        <div class="billpay-grid">
+          <div class="billpay-item"><b>Electric</b><span>$142.00 • Due Oct 5</span><button class="billpay-btn" data-amount="142">Pay Now</button></div>
+          <div class="billpay-item"><b>Water </b><span>$68.50 • Due Oct 12</span><button class="billpay-btn" data-amount="68.5">Pay Now</button></div>
+          <div class="billpay-item"><b>Internet </b><span>$89.00 • Due Oct 18</span><button class="billpay-btn" data-amount="89">Pay Now</button></div>
+          <div class="billpay-item"><b>Supplies</b><span>$250.00 • Due Oct 20</span><button class="billpay-btn" data-amount="250">Pay Now</button></div>
+        </div>
+        <p id="billpay-msg" style="font-weight:600;margin-top:12px"></p>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-profile">
+      <div class="profile-page">
+        <h2>Katie Christensen</h2>
+        <p style="color:var(--muted);">@katie.christensen • Member since 2024 • Verified  Member</p>
+        <div class="profile-field"><label>Full Name</label><p>Katie Christensen</p></div>
+        <div class="profile-field"><label>Username</label><p>katie.christensen</p></div>
+        <div class="profile-field"><label>Email Address</label><p>demo@example.com</p></div>
+        <div class="profile-field"><label>Mailing Address</label><p>123 Demo Street, Demo City, DC 00000</p></div>
+        <div class="profile-field"><label>Account Type</label><p>Checking •••• 0890</p></div>
+        <div class="profile-field"><label>Currency</label><p>USD — US Dollar</p></div>
+      </div>
+    </div>
+  </main>
+
+  <footer style="background:#D21F2C;color:#fff;margin-top:40px;border-top:6px solid #FFC107;">
+    <div style="max-width:900px;margin:0 auto;padding:24px 16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:36px;height:36px;background:#FFC107;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#0B2A5B;font-weight:800;">WF</div>
+          <div style="font-weight:700;font-size:20px;color:#fff;">WELLSFARGO<span style="color:#FFC107">BANK</span></div>
+        </div>
+       
+ 
+      </div>
+      <div style="font-size:13px;color:#fff;">
+        <p style="margin:0 0 8px;font-weight:600;color:#FFC107;"> Links</p>
+        <p style="margin:4px 0;"><a href="#" style="color:#fff;">Accounts</a></p>
+        <p style="margin:4px 0;"><a href="#" style="color:#fff;">Transfers</a></p>
+        <p style="margin:4px 0;"><a href="#" style="color:#fff;">Bill Pay</a></p>
+        <p style="margin:4px 0;"><a href="#" style="color:#fff;">My Profile</a></p>
+      </div>
+      <div style="font-size:13px;color:#fff;">
+        <p style="margin:0 0 8px;font-weight:600;color:#FFC107;"> Support</p>
+        <p style="margin:4px 0;">Email: support@wellsfargo</p>
+        <p style="margin:4px 0;">Phone: (555) 010-0000 — </p>
+        <p style="margin:4px 0;">Hours: 24/7 </p>
+      </div>
+    </div>
+    <div style="border-top:1px solid rgba(255,255,255,.2);text-align:center;padding:12px;font-size:12px;color:#fff;">
+      © 2026 Wellsfargo bank • Privacy • Security • Terms • Accessibility<br>
+   
+    </div>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
