@@ -35,7 +35,7 @@ const account1 = {
   currency: 'USD', locale: 'en-US',
 };
 const account2 = {
-  owner: 'John Demo',
+  owner: 'paul Demo',
   movements: [5000, 3400, -150, -790, -3210, -1000, 8500, -30],
   senders: ['Demo Sender','Demo Sender','Demo Pay','Demo Pay','Demo Pay','Demo Pay','Demo Sender','Demo Pay'],
   interestRate: 1.5, password: 'demo5678',
