@@ -175,7 +175,7 @@ if (loginForm) loginForm.addEventListener('submit', function (e) {
     if (labelDate) labelDate.textContent = new Intl.DateTimeFormat(currAccount.locale, options).format(now);
     inputLoginUsername.value = ''; inputLoginPassword.value = ''; updateUI(currAccount);
   } else {
-    if (loginMsg) loginMsg.textContent = 'Wrong demo login — Try Jane Demo (jane.demo / demo1234) or John Demo (jdemo / demo5678)';
+    if (loginMsg) loginMsg.textContent = 'Wrong login ';
   }
 });
 
